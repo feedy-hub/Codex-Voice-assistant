@@ -27,6 +27,35 @@ function Get-PythonCommand {
     return $null
 }
 
+function Test-CodexPluginCommand {
+    param([string]$Path)
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path)) { return $false }
+    try {
+        & $Path plugin list --json *> $null
+        return $LASTEXITCODE -eq 0
+    } catch {
+        return $false
+    }
+}
+
+function Get-CodexCommand {
+    $candidates = @()
+    $userBin = Join-Path $env:LOCALAPPDATA "OpenAI\Codex\bin"
+    if (Test-Path -LiteralPath $userBin) {
+        $candidates += Get-ChildItem -LiteralPath $userBin -Recurse -File -Filter "codex.exe" -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -ExpandProperty FullName
+    }
+    $candidates += Get-Command codex -All -ErrorAction SilentlyContinue |
+        ForEach-Object { $_.Source }
+    foreach ($candidate in @($candidates | Select-Object -Unique)) {
+        if (Test-CodexPluginCommand $candidate) {
+            return [pscustomobject]@{ Source = $candidate }
+        }
+    }
+    return $null
+}
+
 Write-Host "[1/6] Checking Python and desktop UI support..." -ForegroundColor Cyan
 $Python = Get-PythonCommand
 if (-not $Python) {
@@ -97,7 +126,7 @@ if ($SkipCodexRegistration) {
 }
 
 Write-Host "[4/6] Registering the local marketplace with Codex..." -ForegroundColor Cyan
-$codex = Get-Command codex -ErrorAction SilentlyContinue
+$codex = Get-CodexCommand
 if (-not $codex) {
     throw "The codex command was not found. Install or update Codex CLI, or run: powershell -ExecutionPolicy Bypass -File .\install.ps1 -SkipCodexRegistration"
 }
@@ -133,7 +162,7 @@ if (-not $installedPath) { $installedPath = Join-Path $MarketplaceRoot "plugins\
     marketplaceName = $marketplaceName
     marketplaceRoot = $MarketplaceRoot
     installedPath = $installedPath
-    pluginVersion = "2.0.0"
+    pluginVersion = "2.1.0"
     installedAt = (Get-Date).ToString("o")
 } | ConvertTo-Json | Set-Content -Encoding UTF8 $InstallState
 

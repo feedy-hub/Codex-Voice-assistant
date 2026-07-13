@@ -2,11 +2,11 @@
   <img src="assets/readme-banner.png" alt="Codex Voice Assistant" width="100%">
 
   <p>
-    <a href="https://github.com/feedy-hub/Codex-Voice-assistant/releases"><img alt="Version" src="https://img.shields.io/badge/version-2.0.0-6757E6"></a>
+    <a href="https://github.com/feedy-hub/Codex-Voice-assistant/releases"><img alt="Version" src="https://img.shields.io/badge/version-2.1.0-6757E6"></a>
     <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4">
     <img alt="Python" src="https://img.shields.io/badge/python-3.9%2B-3776AB">
     <a href="plugins/codex-voice-brief/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-2ea44f"></a>
-    <img alt="Tests" src="https://img.shields.io/badge/tests-47%20passed-22c55e">
+    <img alt="Tests" src="https://img.shields.io/badge/tests-61%20passed-22c55e">
     <img alt="Privacy" src="https://img.shields.io/badge/default-local--first-0ea5e9">
     <img alt="Project type" src="https://img.shields.io/badge/project-community-8B5CF6">
   </p>
@@ -28,7 +28,7 @@
 一个面向 Windows 的 Codex 社区插件：在 Codex 工作期间显示轻量桌面助手，并在任务结束后生成本地中文简报、播报结果、发送通知和归档记录。
 
 > [!NOTE]
-> 这是社区项目，与 OpenAI 没有隶属或官方背书关系。当前简报由本地规则生成；不包含原生语音输入、音色克隆、云端总结或自动发送 Codex 指令。
+> 这是社区项目，与 OpenAI 没有隶属或官方背书关系。默认简报由本地规则生成；可以选择使用自定义 OpenAI-compatible API 对播报文字做有事实约束的精简。项目不包含原生语音输入、音色克隆或自动发送 Codex 指令。
 
 ## 快速开始
 
@@ -57,6 +57,7 @@ Hook 定义在安装后或定义变化后都需要重新审核和信任；未信
 | --- | --- |
 | 桌面形象 | 显示空闲、思考、工作、测试、完成、失败和等待等状态。 |
 | 本地简报 | 从 Codex 最终回复中提取完成情况、测试、风险和下一步，生成简洁中文简报。 |
+| 可选智能精简 | 将不超过 2,000 字符的候选事实交给自定义云端小模型，并在本地校验事实编号和关键数字。 |
 | 语音播报 | 默认使用 Edge Neural 中文音色；不可用时自动降级到 Windows SAPI。 |
 | 状态气泡 | 以字幕气泡展示任务进度和结果，不阻塞 Codex。 |
 | 系统通知 | 在任务完成时发送 Windows 通知。 |
@@ -74,7 +75,11 @@ SessionStart / UserPromptSubmit / PreToolUse / PostToolUse / Stop
                     ↓                   ↓
               桌面状态文件          本地结构化简报
                     ↓                   ↓
-               桌面助手进程       归档 + 通知 + 语音 Worker
+               桌面助手进程       候选事实包 + 后台 Worker
+                                        ↓
+                              可选云端精简 → 本地校验
+                                        ↓
+                                   归档 + 通知 + TTS
 ```
 
 Hook 会快速返回；形象渲染、通知和播报在独立本地进程中运行，不会占用 Codex 的任务回合。
@@ -153,9 +158,24 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData
 
 简报归档默认为 Markdown 与 JSON。可在设置窗口关闭归档，或关闭原始最终回复的保存。
 
+### 可选云端播报精简
+
+在设置窗口打开 **简报优化**，填写 OpenAI-compatible API Base URL、模型名称和 API Key 环境变量名。API Key 本身不会写入 `config.json`。
+
+```powershell
+[Environment]::SetEnvironmentVariable(
+  "CODEX_VOICE_BRIEF_API_KEY",
+  "你的 API Key",
+  "User"
+)
+```
+
+重新启动 Codex 和桌面助手后生效。每次请求的候选事实包硬限制为 2,000 个字符；模型只能返回最终 `speech` 和引用的 `fact_ids`。本地会继续检查事实编号、数字、失败状态和危险内容。缺少配置、断网、超时或校验失败时，会立即使用本地规则播报。未缓存任务通常消耗约 600～1,200 Token。
+
 ## 隐私与网络
 
 - 默认简报由本地规则生成，不会额外调用大模型。
+- 只有主动启用“简报优化”后，候选事实包才会发送到用户配置的 API；完整对话、API Key、角色图片和本地路径不会作为该请求内容发送。
 - 角色图片、用户配置和归档简报不会由本插件上传。
 - Hook 仅处理 Codex 传入的生命周期事件和最终回复。
 - Edge Neural TTS 可能需要网络；Edge 不可用时会使用 Windows SAPI 作为离线降级方案。
@@ -191,7 +211,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData
 .
 ├── plugins/codex-voice-brief/  # 插件清单、Hook、脚本和默认配置
 ├── examples/                   # 角色包模板与示例 ZIP
-├── tests/                      # 47 项自动化测试
+├── tests/                      # 61 项自动化测试
 ├── assets/                     # README 横幅等公开资产
 ├── install.ps1                 # 安装逻辑
 └── configure.ps1               # 设置入口
@@ -203,7 +223,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData
 python -m unittest discover -s tests -q
 ```
 
-当前版本的 47 项自动化测试覆盖简报提取、Hook 生命周期、形象状态、自定义角色包、TTS 降级、Windows 快捷键和安装包完整性。
+当前版本的 61 项自动化测试覆盖简报提取、事实包约束、云端响应校验、缓存与降级、Hook 生命周期、形象状态、自定义角色包、TTS 降级、Windows 快捷键和安装包完整性。
 
 ## 贡献与许可
 

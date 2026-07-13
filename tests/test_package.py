@@ -10,7 +10,7 @@ class PackageTests(unittest.TestCase):
     def test_manifest_and_hooks(self):
         manifest = json.loads((PLUGIN / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "codex-voice-brief")
-        self.assertEqual(manifest["version"], "2.0.0")
+        self.assertEqual(manifest["version"], "2.1.0")
         self.assertEqual(manifest["hooks"], "./hooks/hooks.json")
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
         self.assertEqual(set(hooks), {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"})
@@ -48,6 +48,12 @@ class PackageTests(unittest.TestCase):
         self.assertIn("import edge_tts", installer)
         self.assertIn("edge-tts==7.2.8", installer)
         self.assertIn('"-m", "pip", "install"', installer)
+
+    def test_installer_prefers_a_plugin_capable_user_codex_cli(self):
+        installer = (PACKAGE / "install.ps1").read_text(encoding="utf-8")
+        self.assertIn("function Get-CodexCommand", installer)
+        self.assertIn("OpenAI\\Codex\\bin", installer)
+        self.assertIn("plugin list --json", installer)
 
 
 if __name__ == "__main__":

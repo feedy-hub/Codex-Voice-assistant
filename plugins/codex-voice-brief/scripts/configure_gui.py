@@ -78,12 +78,15 @@ class SettingsApp:
         notebook.pack(fill="both", expand=True)
         avatar_tab = ttk.Frame(notebook, padding=16)
         voice_tab = ttk.Frame(notebook, padding=16)
+        refinement_tab = ttk.Frame(notebook, padding=16)
         behavior_tab = ttk.Frame(notebook, padding=16)
         notebook.add(avatar_tab, text="形象")
         notebook.add(voice_tab, text="语音与通知")
+        notebook.add(refinement_tab, text="简报优化")
         notebook.add(behavior_tab, text="行为与归档")
         self._build_avatar_tab(avatar_tab)
         self._build_voice_tab(voice_tab)
+        self._build_refinement_tab(refinement_tab)
         self._build_behavior_tab(behavior_tab)
 
         footer = ttk.Frame(outer)
@@ -179,6 +182,50 @@ class SettingsApp:
         ttk.Checkbutton(quiet, text="静音时段仍允许桌面通知", variable=self._var("quiet.allow_notifications", "bool")).grid(row=2, column=0, columnspan=4, sticky="w", pady=8)
         ttk.Button(frame, text="测试语音与通知", command=self.test_voice).pack(anchor="w", pady=14)
 
+    def _build_refinement_tab(self, frame: ttk.Frame) -> None:
+        box = ttk.LabelFrame(frame, text="云端小模型整理（可选）", padding=16)
+        box.pack(fill="x", pady=(0, 12))
+        ttk.Checkbutton(
+            box,
+            text="启用播报内容智能精简",
+            variable=self._var("refinement.enabled", "bool"),
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=5)
+        ttk.Label(box, text="API Base URL").grid(row=1, column=0, sticky="w", pady=6)
+        ttk.Entry(box, textvariable=self._var("refinement.base_url"), width=46).grid(row=1, column=1, sticky="ew", pady=6)
+        ttk.Label(box, text="模型名称").grid(row=2, column=0, sticky="w", pady=6)
+        ttk.Entry(box, textvariable=self._var("refinement.model"), width=32).grid(row=2, column=1, sticky="ew", pady=6)
+        ttk.Label(box, text="API Key 环境变量").grid(row=3, column=0, sticky="w", pady=6)
+        ttk.Entry(box, textvariable=self._var("refinement.api_key_env"), width=32).grid(row=3, column=1, sticky="ew", pady=6)
+        ttk.Label(box, text="超时（秒）").grid(row=4, column=0, sticky="w", pady=6)
+        ttk.Spinbox(box, from_=1, to=30, textvariable=self._var("refinement.timeout_seconds", "int"), width=8).grid(row=4, column=1, sticky="w", pady=6)
+        ttk.Label(box, text="候选事实最大字符数").grid(row=5, column=0, sticky="w", pady=6)
+        ttk.Spinbox(box, from_=400, to=2000, increment=100, textvariable=self._var("refinement.candidate_max_chars", "int"), width=10).grid(row=5, column=1, sticky="w", pady=6)
+        ttk.Label(box, text="播报目标字符数").grid(row=6, column=0, sticky="w", pady=6)
+        length_row = ttk.Frame(box)
+        length_row.grid(row=6, column=1, sticky="w", pady=6)
+        ttk.Spinbox(length_row, from_=20, to=300, textvariable=self._var("refinement.speech_min_chars", "int"), width=7).pack(side="left")
+        ttk.Label(length_row, text=" 到 ").pack(side="left")
+        ttk.Spinbox(length_row, from_=20, to=300, textvariable=self._var("refinement.speech_max_chars", "int"), width=7).pack(side="left")
+        ttk.Checkbutton(
+            box,
+            text="缓存相同任务的有效整理结果",
+            variable=self._var("refinement.cache_enabled", "bool"),
+        ).grid(row=7, column=0, columnspan=2, sticky="w", pady=7)
+        box.columnconfigure(1, weight=1)
+
+        note = ttk.LabelFrame(frame, text="安全与降级", padding=16)
+        note.pack(fill="x")
+        ttk.Label(
+            note,
+            text=(
+                "API Key 不会写入配置文件，只读取上方指定的环境变量。\n"
+                "候选事实默认限制为 2,000 字符；模型只能返回 speech 和 fact_ids。\n"
+                "缺少配置、断网、超时或校验失败时，会立即使用本地规则播报。"
+            ),
+            foreground="#555555",
+            justify="left",
+        ).pack(anchor="w")
+
     def _build_behavior_tab(self, frame: ttk.Frame) -> None:
         box = ttk.LabelFrame(frame, text="任务触发", padding=16)
         box.pack(fill="x", pady=(0, 12))
@@ -238,6 +285,15 @@ class SettingsApp:
             "speech.voice_contains": self._get("speech.voice_contains", ""),
             "speech.rate": self._get("speech.rate", 1),
             "speech.volume": self._get("speech.volume", 100),
+            "refinement.enabled": self._get("speech_refinement.enabled", False),
+            "refinement.base_url": self._get("speech_refinement.base_url", ""),
+            "refinement.model": self._get("speech_refinement.model", ""),
+            "refinement.api_key_env": self._get("speech_refinement.api_key_env", "CODEX_VOICE_BRIEF_API_KEY"),
+            "refinement.timeout_seconds": self._get("speech_refinement.timeout_seconds", 5),
+            "refinement.candidate_max_chars": self._get("speech_refinement.candidate_max_chars", 2000),
+            "refinement.speech_min_chars": self._get("speech_refinement.speech_min_chars", 60),
+            "refinement.speech_max_chars": self._get("speech_refinement.speech_max_chars", 120),
+            "refinement.cache_enabled": self._get("speech_refinement.cache_enabled", True),
             "notification.enabled": self._get("notification.enabled", True),
             "quiet.enabled": self._get("quiet_hours.enabled", False),
             "quiet.start": self._get("quiet_hours.start", "23:00"),
@@ -304,6 +360,15 @@ class SettingsApp:
             "speech.voice_contains": "speech.voice_contains",
             "speech.rate": "speech.rate",
             "speech.volume": "speech.volume",
+            "refinement.enabled": "speech_refinement.enabled",
+            "refinement.base_url": "speech_refinement.base_url",
+            "refinement.model": "speech_refinement.model",
+            "refinement.api_key_env": "speech_refinement.api_key_env",
+            "refinement.timeout_seconds": "speech_refinement.timeout_seconds",
+            "refinement.candidate_max_chars": "speech_refinement.candidate_max_chars",
+            "refinement.speech_min_chars": "speech_refinement.speech_min_chars",
+            "refinement.speech_max_chars": "speech_refinement.speech_max_chars",
+            "refinement.cache_enabled": "speech_refinement.cache_enabled",
             "notification.enabled": "notification.enabled",
             "quiet.enabled": "quiet_hours.enabled",
             "quiet.start": "quiet_hours.start",

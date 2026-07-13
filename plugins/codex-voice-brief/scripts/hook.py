@@ -12,6 +12,7 @@ from typing import Any, Dict, Optional
 
 from avatar_state import ensure_avatar_running, write_avatar_state
 from brief import archive_brief, build_brief, speech_text
+from fact_candidates import build_candidate_package
 from runtime import (
     atomic_write_json,
     in_quiet_hours,
@@ -119,6 +120,30 @@ def spawn_worker(job_path: Path) -> None:
     else:
         kwargs["start_new_session"] = True
     subprocess.Popen(args, **kwargs)
+
+
+def build_delivery_job(
+    brief: Any,
+    message: str,
+    config: Dict[str, Any],
+    *,
+    should_speak: bool,
+    should_notify: bool,
+) -> Dict[str, Any]:
+    refinement = config.get("speech_refinement", {})
+    if not isinstance(refinement, dict):
+        refinement = {}
+    candidate_limit = int(refinement.get("candidate_max_chars", 2000))
+    return {
+        "title": brief.title,
+        "notification_body": brief.summary[:240],
+        "speech_text": speech_text(brief, int(config.get("max_speech_chars", 260))),
+        "brief_status": brief.status,
+        "source_hash": brief.source_hash,
+        "candidate_facts": build_candidate_package(message, brief, max_chars=candidate_limit),
+        "notify": should_notify,
+        "speak": should_speak,
+    }
 
 
 def _safe_preview(value: str, limit: int = 90) -> str:
@@ -302,13 +327,13 @@ def handle_stop(payload: Dict[str, Any], config: Dict[str, Any]) -> None:
     if not should_speak and not should_notify:
         return
 
-    job = {
-        "title": brief.title,
-        "notification_body": brief.summary[:240],
-        "speech_text": speech_text(brief, int(config.get("max_speech_chars", 260))),
-        "notify": should_notify,
-        "speak": should_speak,
-    }
+    job = build_delivery_job(
+        brief,
+        message,
+        config,
+        should_speak=should_speak,
+        should_notify=should_notify,
+    )
     queue_dir().mkdir(parents=True, exist_ok=True)
     job_path = queue_dir() / f"job-{int(time.time() * 1000)}-{brief.source_hash[:8]}.json"
     atomic_write_json(job_path, job)

@@ -16,6 +16,17 @@
     "rate": 1,
     "volume": 100
   },
+  "speech_refinement": {
+    "enabled": false,
+    "base_url": "",
+    "model": "",
+    "api_key_env": "CODEX_VOICE_BRIEF_API_KEY",
+    "timeout_seconds": 5,
+    "candidate_max_chars": 2000,
+    "speech_min_chars": 60,
+    "speech_max_chars": 120,
+    "cache_enabled": true
+  },
   "notification": {
     "enabled": true,
     "duration_seconds": 4
