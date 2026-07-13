@@ -1,0 +1,54 @@
+import json
+import unittest
+from pathlib import Path
+
+PACKAGE = Path(__file__).resolve().parents[1]
+PLUGIN = PACKAGE / "plugins" / "codex-voice-brief"
+
+
+class PackageTests(unittest.TestCase):
+    def test_manifest_and_hooks(self):
+        manifest = json.loads((PLUGIN / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["name"], "codex-voice-brief")
+        self.assertEqual(manifest["version"], "2.0.0")
+        self.assertEqual(manifest["hooks"], "./hooks/hooks.json")
+        hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+        self.assertEqual(set(hooks), {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"})
+        for groups in hooks.values():
+            for group in groups:
+                for handler in group["hooks"]:
+                    self.assertEqual(handler["type"], "command")
+                    self.assertIn("PLUGIN_ROOT", handler["command"])
+                    self.assertIn("PLUGIN_ROOT", handler["commandWindows"])
+                    self.assertTrue(handler["commandWindows"].startswith('python '))
+                    self.assertNotIn("powershell", handler["commandWindows"].lower())
+
+    def test_example_avatar_pack_exists(self):
+        self.assertTrue((PACKAGE / "examples" / "sample-avatar-pack.zip").is_file())
+        manifest = json.loads((PACKAGE / "examples" / "avatar-pack-template" / "avatar.json").read_text(encoding="utf-8"))
+        self.assertIn("idle", manifest["states"])
+        for filename in manifest["states"].values():
+            self.assertTrue((PACKAGE / "examples" / "avatar-pack-template" / filename).is_file())
+
+    def test_install_files_exist(self):
+        for filename in (
+            "install.cmd",
+            "configure.cmd",
+            "test-avatar.cmd",
+            "test-voice.cmd",
+            "start-avatar.cmd",
+            "uninstall.cmd",
+            "README_INSTALL.md",
+            "CUSTOM_AVATAR_GUIDE.md",
+        ):
+            self.assertTrue((PACKAGE / filename).exists(), filename)
+
+    def test_installer_provisions_pinned_edge_tts(self):
+        installer = (PACKAGE / "install.ps1").read_text(encoding="utf-8")
+        self.assertIn("import edge_tts", installer)
+        self.assertIn("edge-tts==7.2.8", installer)
+        self.assertIn('"-m", "pip", "install"', installer)
+
+
+if __name__ == "__main__":
+    unittest.main()

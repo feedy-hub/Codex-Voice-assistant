@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+.pytest_cache/
+.coverage
+docs/superpowers/

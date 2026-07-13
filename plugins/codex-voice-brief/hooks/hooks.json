@@ -1,0 +1,70 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/hooks/run_hook.sh\"",
+            "commandWindows": "python \"${PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 20,
+            "statusMessage": "Starting Codex desktop avatar"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/hooks/run_hook.sh\"",
+            "commandWindows": "python \"${PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 20,
+            "statusMessage": "Updating Codex desktop avatar"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/hooks/run_hook.sh\"",
+            "commandWindows": "python \"${PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 12
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/hooks/run_hook.sh\"",
+            "commandWindows": "python \"${PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 12
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/hooks/run_hook.sh\"",
+            "commandWindows": "python \"${PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 30,
+            "statusMessage": "Preparing voice and avatar brief"
+          }
+        ]
+      }
+    ]
+  }
+}

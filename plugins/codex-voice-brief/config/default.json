@@ -1,0 +1,55 @@
+{
+  "enabled": true,
+  "language": "zh-CN",
+  "minimum_task_seconds": 8,
+  "minimum_message_chars": 20,
+  "speak_when_duration_unknown": true,
+  "skip_when_stop_hook_active": true,
+  "max_speech_chars": 260,
+  "cooldown_seconds": 10,
+  "speech": {
+    "enabled": true,
+    "engine": "edge",
+    "edge_voice": "zh-CN-XiaoxiaoNeural",
+    "edge_pitch_hz": 2,
+    "voice_contains": "",
+    "rate": 1,
+    "volume": 100
+  },
+  "notification": {
+    "enabled": true,
+    "duration_seconds": 4
+  },
+  "archive": {
+    "enabled": true,
+    "include_raw_message": false
+  },
+  "quiet_hours": {
+    "enabled": false,
+    "start": "23:00",
+    "end": "08:00",
+    "allow_notifications": true
+  },
+  "avatar": {
+    "enabled": true,
+    "launch_on_session": true,
+    "show_during_work": true,
+    "always_on_top": true,
+    "hide_when_idle": false,
+    "idle_timeout_seconds": 24,
+    "result_display_seconds": 22,
+    "bubble_enabled": true,
+    "bubble_max_chars": 150,
+    "position": "bottom-right",
+    "offset_x": 28,
+    "offset_y": 56,
+    "scale": 1.0,
+    "opacity": 0.96,
+    "theme": "orbit",
+    "mode": "builtin",
+    "custom_pack": "",
+    "show_task_preview": true,
+    "double_click_action": "codex_dictation",
+    "dictation_hotkey": "ctrl+alt+f9"
+  }
+}

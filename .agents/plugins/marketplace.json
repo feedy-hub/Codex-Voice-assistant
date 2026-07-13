@@ -1,0 +1,19 @@
+{
+  "name": "codex-voice-brief-local",
+  "interface": {
+    "displayName": "Codex Voice Brief Avatar Local"
+  },
+  "plugins": [
+    {
+      "name": "codex-voice-brief",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-voice-brief"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

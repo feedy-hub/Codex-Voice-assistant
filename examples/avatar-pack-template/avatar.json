@@ -1,0 +1,15 @@
+{
+  "name": "sample-robot",
+  "display_name": "示例机器人",
+  "version": "1.0",
+  "default_voice": "",
+  "states": {
+    "idle": "idle.png",
+    "thinking": "thinking.png",
+    "working": "working.png",
+    "testing": "testing.png",
+    "success": "success.png",
+    "failed": "failed.png",
+    "waiting": "waiting.png"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "codex-voice-brief",
+  "edition": "Avatar Edition",
+  "version": "2.0.0",
+  "build_date": "2026-07-11",
+  "platform_priority": "Windows 10/11",
+  "python_minimum": "3.9",
+  "ui_runtime": "Python Tkinter standard library",
+  "summary_mode": "local rule-based",
+  "network_required": false,
+  "avatar_formats": ["builtin-vector", "png", "gif", "ppm", "pgm"],
+  "hook_events": ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"],
+  "tests": [
+    "brief extraction and status classification",
+    "Markdown code block filtering",
+    "UserPromptSubmit to Stop lifecycle",
+    "PreToolUse and PostToolUse JSON compatibility",
+    "Markdown and JSON archive generation",
+    "avatar state persistence",
+    "custom avatar ZIP import",
+    "ZIP path traversal rejection",
+    "plugin manifest and Hook configuration validation",
+    "Python compile and avatar self-test"
+  ]
+}

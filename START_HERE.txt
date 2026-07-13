@@ -1,0 +1,14 @@
+Codex Voice Brief Avatar 2.0.0
+================================
+
+Windows quick start:
+
+1. Extract the entire ZIP to a normal folder.
+2. Double-click install.cmd.
+3. Restart Codex.
+4. In Codex, open /hooks and trust the Codex Voice Brief Avatar hooks.
+5. Double-click configure.cmd to choose a built-in theme or import a custom avatar ZIP.
+6. Run test-avatar.cmd and test-voice.cmd.
+
+Do not run files directly from inside the ZIP preview.
+See README_INSTALL.md for details.

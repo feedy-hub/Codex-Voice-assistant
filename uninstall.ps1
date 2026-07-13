@@ -1,0 +1,38 @@
+param([switch]$RemoveData)
+
+$ErrorActionPreference = "Continue"
+$HomeRoot = Join-Path $HOME ".codex-voice-brief"
+$StatePath = Join-Path $HomeRoot "install-state.json"
+$marketplaceName = "codex-voice-brief-local"
+if (Test-Path $StatePath) {
+    try {
+        $state = Get-Content -Raw -Encoding UTF8 $StatePath | ConvertFrom-Json
+        if ($state.marketplaceName) { $marketplaceName = $state.marketplaceName }
+    } catch {}
+}
+
+$PidFile = Join-Path $HomeRoot "avatar.pid"
+if (Test-Path $PidFile) {
+    try {
+        $AvatarPid = [int](Get-Content $PidFile -Raw)
+        if ($AvatarPid -gt 0) { Stop-Process -Id $AvatarPid -Force -ErrorAction SilentlyContinue }
+    } catch {}
+    Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
+}
+
+$codex = Get-Command codex -ErrorAction SilentlyContinue
+if ($codex) {
+    & $codex.Source plugin remove "codex-voice-brief@$marketplaceName" --json 2>$null | Out-Null
+    & $codex.Source plugin marketplace remove $marketplaceName --json 2>$null | Out-Null
+}
+
+$marketplace = Join-Path $HomeRoot "marketplace"
+if (Test-Path $marketplace) { Remove-Item -Recurse -Force $marketplace }
+if (Test-Path $StatePath) { Remove-Item -Force $StatePath }
+
+if ($RemoveData) {
+    if (Test-Path $HomeRoot) { Remove-Item -Recurse -Force $HomeRoot }
+    Write-Host "Plugin, avatar packs, configuration, and saved briefs were removed." -ForegroundColor Green
+} else {
+    Write-Host "Plugin removed. Avatar packs, configuration, and briefs were preserved at $HomeRoot" -ForegroundColor Green
+}

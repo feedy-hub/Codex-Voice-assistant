@@ -1,0 +1,26 @@
+{
+  "name": "codex-voice-brief",
+  "version": "2.0.0",
+  "description": "Generate a local Chinese task brief, speak it, and display an animated customizable desktop avatar for Codex.",
+  "author": {
+    "name": "Local plugin package"
+  },
+  "license": "MIT",
+  "keywords": ["voice", "brief", "tts", "avatar", "desktop", "notification", "productivity"],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Codex Voice Brief Avatar",
+    "shortDescription": "Task brief, speech, and customizable desktop avatar",
+    "longDescription": "Shows a lightweight animated desktop assistant while Codex works, then generates, archives, displays, and reads a concise Chinese task brief. Includes built-in themes and importable PNG/GIF avatar packs.",
+    "developerName": "Local plugin package",
+    "category": "Productivity",
+    "capabilities": ["Read"],
+    "defaultPrompt": [
+      "Configure Codex Voice Brief Avatar for me.",
+      "Show me where Codex Voice Brief stores summaries and avatar packs.",
+      "Explain how to import a custom avatar pack."
+    ],
+    "brandColor": "#6757E6"
+  }
+}
