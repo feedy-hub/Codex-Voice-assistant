@@ -1,4 +1,4 @@
-# Codex Voice Brief Avatar 2.1.0
+# Codex Voice Brief Avatar 2.1.1
 
 A local Codex plugin that turns the final Codex response into a concise Chinese brief, reads it aloud, and shows a lightweight customizable desktop avatar while Codex works.
 

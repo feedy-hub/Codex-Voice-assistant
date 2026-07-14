@@ -2,7 +2,7 @@
   <img src="assets/readme-banner.png" alt="Codex Voice Assistant" width="100%">
 
   <p>
-    <a href="https://github.com/feedy-hub/Codex-Voice-assistant/releases"><img alt="Version" src="https://img.shields.io/badge/version-2.1.0-6757E6"></a>
+    <a href="https://github.com/feedy-hub/Codex-Voice-assistant/releases"><img alt="Version" src="https://img.shields.io/badge/version-2.1.1-6757E6"></a>
     <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4">
     <img alt="Python" src="https://img.shields.io/badge/python-3.9%2B-3776AB">
     <a href="plugins/codex-voice-brief/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-2ea44f"></a>

@@ -60,7 +60,7 @@
     "mode": "builtin",
     "custom_pack": "",
     "show_task_preview": true,
-    "double_click_action": "codex_dictation",
+    "double_click_action": "disabled",
     "dictation_hotkey": "ctrl+alt+f9"
   }
 }

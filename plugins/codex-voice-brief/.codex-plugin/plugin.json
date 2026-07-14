@@ -1,6 +1,6 @@
 {
   "name": "codex-voice-brief",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Generate a local Chinese task brief, speak it, and display an animated customizable desktop avatar for Codex.",
   "author": {
     "name": "Local plugin package"

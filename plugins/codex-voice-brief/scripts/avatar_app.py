@@ -237,7 +237,9 @@ class AvatarApp:
         if last_click is not None and now - last_click < 0.5:
             return
         self.last_double_click_at = now
-        action = str(self.avatar_config.get("double_click_action", "codex_dictation"))
+        action = str(self.avatar_config.get("double_click_action", "disabled"))
+        if action == "disabled":
+            return
         if action == "open_settings":
             self.open_settings()
             return

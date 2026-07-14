@@ -162,7 +162,7 @@ if (-not $installedPath) { $installedPath = Join-Path $MarketplaceRoot "plugins\
     marketplaceName = $marketplaceName
     marketplaceRoot = $MarketplaceRoot
     installedPath = $installedPath
-    pluginVersion = "2.1.0"
+    pluginVersion = "2.1.1"
     installedAt = (Get-Date).ToString("o")
 } | ConvertTo-Json | Set-Content -Encoding UTF8 $InstallState
 

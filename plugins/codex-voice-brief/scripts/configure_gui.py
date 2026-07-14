@@ -36,6 +36,7 @@ SPEECH_ENGINE_LABELS = {
 
 
 DOUBLE_CLICK_ACTION_LABELS = {
+    "无操作": "disabled",
     "启动/停止 Codex 听写": "codex_dictation",
     "打开设置": "open_settings",
 }
@@ -308,7 +309,7 @@ class SettingsApp:
         mapping["avatar.position"] = next((label for label, code in POSITION_LABELS.items() if code == position_code), "右下角")
         engine_code = str(self._get("speech.engine", "edge"))
         mapping["speech.engine"] = next((label for label, code in SPEECH_ENGINE_LABELS.items() if code == engine_code), "Edge Neural（推荐）")
-        action_code = str(self._get("avatar.double_click_action", "codex_dictation"))
+        action_code = str(self._get("avatar.double_click_action", "disabled"))
         mapping["avatar.double_click_action"] = next(
             (label for label, code in DOUBLE_CLICK_ACTION_LABELS.items() if code == action_code),
             "启动/停止 Codex 听写",
@@ -384,7 +385,7 @@ class SettingsApp:
         self._set_nested("speech.engine", SPEECH_ENGINE_LABELS.get(str(self.vars["speech.engine"].get()), "edge"))
         self._set_nested(
             "avatar.double_click_action",
-            DOUBLE_CLICK_ACTION_LABELS.get(str(self.vars["avatar.double_click_action"].get()), "codex_dictation"),
+            DOUBLE_CLICK_ACTION_LABELS.get(str(self.vars["avatar.double_click_action"].get()), "disabled"),
         )
         pack_label = str(self.vars["avatar.pack_label"].get())
         slug = self.pack_map.get(pack_label, "")
