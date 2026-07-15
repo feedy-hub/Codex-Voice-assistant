@@ -346,6 +346,9 @@ def main() -> int:
         payload = read_payload()
         event = str(payload.get("hook_event_name") or "")
         config = load_config()
+        if not config.get("enabled", True):
+            output_for_event(event)
+            return 0
         if event == "SessionStart":
             handle_session_start(payload, config)
         elif event == "UserPromptSubmit":

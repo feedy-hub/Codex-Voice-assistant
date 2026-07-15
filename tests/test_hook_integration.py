@@ -12,12 +12,13 @@ HOOK = PLUGIN / "scripts" / "hook.py"
 
 
 class HookIntegrationTests(unittest.TestCase):
-    def run_hook(self, payload, home):
+    def run_hook(self, payload, home, *, enabled=True):
         env = os.environ.copy()
         env["CODEX_VOICE_BRIEF_HOME"] = str(home)
         env["PLUGIN_DATA"] = str(home / "plugin-data")
         env["CODEX_VOICE_BRIEF_SYNC"] = "1"
         config = json.loads((PLUGIN / "config" / "default.json").read_text(encoding="utf-8"))
+        config["enabled"] = enabled
         config["speech"]["enabled"] = False
         config["notification"]["enabled"] = False
         config["avatar"]["enabled"] = False
@@ -87,6 +88,41 @@ class HookIntegrationTests(unittest.TestCase):
             result = self.run_hook(payload, home)
             self.assertTrue(result["continue"])
             self.assertTrue(list((home / "briefs").rglob("*.json")))
+
+    def test_disabled_master_switch_skips_all_hook_side_effects(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            base = {"session_id": "off", "turn_id": "off", "cwd": str(home)}
+            payloads = [
+                {**base, "hook_event_name": "SessionStart"},
+                {**base, "hook_event_name": "UserPromptSubmit", "prompt": "build it"},
+                {
+                    **base,
+                    "hook_event_name": "PreToolUse",
+                    "tool_name": "Bash",
+                    "tool_input": {"command": "pytest"},
+                },
+                {
+                    **base,
+                    "hook_event_name": "PostToolUse",
+                    "tool_name": "Bash",
+                    "tool_response": {"output": "ok"},
+                },
+                {
+                    **base,
+                    "hook_event_name": "Stop",
+                    "stop_hook_active": False,
+                    "last_assistant_message": "The task completed and all verification passed.",
+                },
+            ]
+            for payload in payloads:
+                result = self.run_hook(payload, home, enabled=False)
+                self.assertIsInstance(result, dict)
+
+            self.assertFalse((home / "avatar-state.json").exists())
+            self.assertFalse(list((home / "briefs").rglob("*")))
+            self.assertFalse(list((home / "queue").glob("job-*.json")))
+            self.assertFalse(list((home / "plugin-data" / "state").glob("turn-*.json")))
 
 
 if __name__ == "__main__":
