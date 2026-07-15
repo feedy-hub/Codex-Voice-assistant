@@ -15,7 +15,24 @@ $PidFile = Join-Path $HomeRoot "avatar.pid"
 if (Test-Path $PidFile) {
     try {
         $AvatarPid = [int](Get-Content $PidFile -Raw)
-        if ($AvatarPid -gt 0) { Stop-Process -Id $AvatarPid -Force -ErrorAction SilentlyContinue }
+        if ($AvatarPid -gt 0) {
+            $AvatarState = Join-Path $HomeRoot "avatar-state.json"
+            @{
+                status = "__exit__"
+                title = "Codex Assistant"
+                text = ""
+                updated_at = [DateTimeOffset]::Now.ToUnixTimeMilliseconds() / 1000
+            } | ConvertTo-Json | Set-Content -LiteralPath $AvatarState -Encoding UTF8
+
+            $Deadline = (Get-Date).AddSeconds(2)
+            while ((Get-Date) -lt $Deadline -and (Get-Process -Id $AvatarPid -ErrorAction SilentlyContinue)) {
+                Start-Sleep -Milliseconds 100
+            }
+            $AvatarProcess = Get-CimInstance Win32_Process -Filter "ProcessId = $AvatarPid" -ErrorAction SilentlyContinue
+            if ($AvatarProcess -and $AvatarProcess.CommandLine -like "*codex-voice-brief*avatar_app.py*") {
+                Stop-Process -Id $AvatarPid -Force -ErrorAction SilentlyContinue
+            }
+        }
     } catch {}
     Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
 }

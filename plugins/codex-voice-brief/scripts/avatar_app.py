@@ -21,7 +21,7 @@ except Exception as exc:  # pragma: no cover - depends on host Python build
 
 from avatar_pack import load_avatar_pack, resolve_state_image
 from avatar_state import process_alive, read_avatar_state
-from runtime import avatar_launch_lock_path, avatar_pid_path, config_path, load_config, log_error, plugin_root, user_home
+from runtime import atomic_write_json, avatar_launch_lock_path, avatar_pid_path, config_path, load_config, log_error, plugin_root, user_home
 from windows_hotkey import send_hotkey
 from windows_window import set_window_no_activate
 
@@ -171,6 +171,7 @@ class AvatarApp:
         self.hidden_by_user = False
         self.dictation_overlay: Optional[Dict[str, Any]] = None
         self.last_double_click_at: Optional[float] = None
+        self._closing = False
         self._install_window_behavior()
         self._enable_click_without_focus()
         self._install_bindings()
@@ -237,7 +238,9 @@ class AvatarApp:
         if last_click is not None and now - last_click < 0.5:
             return
         self.last_double_click_at = now
-        action = str(self.avatar_config.get("double_click_action", "codex_dictation"))
+        action = str(self.avatar_config.get("double_click_action", "disabled"))
+        if action == "disabled":
+            return
         if action == "open_settings":
             self.open_settings()
             return
@@ -310,7 +313,7 @@ class AvatarApp:
         menu.add_command(label="显示/隐藏", command=self.toggle_hidden)
         menu.add_command(label="打开简报目录", command=self.open_briefs)
         menu.add_separator()
-        menu.add_command(label="退出桌面角色", command=self.close)
+        menu.add_command(label="关闭助手并退出", command=self.disable_and_close)
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
@@ -406,8 +409,7 @@ class AvatarApp:
             self._reload_config_if_needed()
             self._reload_state_if_needed()
             if not self.config.get("enabled", True) or not self.avatar_config.get("enabled", True):
-                self.root.withdraw()
-                next_delay = 300
+                self.close()
                 return
             state = self._effective_state()
             status = str(state.get("status") or "idle")
@@ -428,10 +430,11 @@ class AvatarApp:
         except Exception as exc:
             log_error("avatar-tick", exc)
         finally:
-            try:
-                self.root.after(next_delay, self._tick)
-            except tk.TclError:
-                pass
+            if not getattr(self, "_closing", False):
+                try:
+                    self.root.after(next_delay, self._tick)
+                except tk.TclError:
+                    pass
 
     def _draw(self, state: Dict[str, Any]) -> None:
         self.canvas.delete("all")
@@ -629,7 +632,20 @@ class AvatarApp:
         elif status == "waiting":
             self.canvas.create_text(x, y + 12 * self.scale, text="?", fill=theme["accent2"], font=("Segoe UI", max(15, int(25 * self.scale)), "bold"))
 
+    def disable_and_close(self) -> None:
+        try:
+            config = load_config()
+            config["enabled"] = False
+            atomic_write_json(config_path(), config)
+        except Exception as exc:
+            log_error("avatar-permanent-exit", exc)
+            return
+        self.close()
+
     def close(self) -> None:
+        if getattr(self, "_closing", False):
+            return
+        self._closing = True
         try:
             if avatar_pid_path().exists() and avatar_pid_path().read_text(encoding="utf-8").strip() == str(os.getpid()):
                 avatar_pid_path().unlink(missing_ok=True)

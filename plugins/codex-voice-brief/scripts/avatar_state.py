@@ -168,5 +168,31 @@ def ensure_avatar_running(config: Optional[Dict[str, Any]] = None) -> bool:
         return False
 
 
+def _clear_avatar_runtime_files() -> None:
+    for path in (avatar_pid_path(), avatar_launch_lock_path()):
+        try:
+            path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+def stop_avatar(timeout_seconds: float = 1.5, poll_interval: float = 0.05) -> bool:
+    pid = _read_pid()
+    if not process_alive(pid):
+        _clear_avatar_runtime_files()
+        return True
+
+    request_avatar_exit()
+    deadline = time.monotonic() + max(0.0, timeout_seconds)
+    while time.monotonic() < deadline:
+        if not process_alive(pid):
+            _clear_avatar_runtime_files()
+            return True
+        time.sleep(max(0.0, poll_interval))
+
+    log_error("avatar-stop", RuntimeError(f"avatar process {pid} did not exit before timeout"))
+    return False
+
+
 def request_avatar_exit() -> None:
     write_avatar_state("__exit__", title="Codex 助手", text="")

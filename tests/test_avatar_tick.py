@@ -2,6 +2,7 @@ import sys
 import tkinter as tk
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "plugins" / "codex-voice-brief" / "scripts"
@@ -25,6 +26,21 @@ class FakeRoot:
 
 
 class AvatarTickTests(unittest.TestCase):
+    def test_disabled_master_switch_closes_avatar_and_stops_polling(self):
+        app = object.__new__(AvatarApp)
+        app.root = FakeRoot()
+        app.config = {"enabled": False}
+        app.avatar_config = {"enabled": True}
+        app._closing = False
+        app._reload_config_if_needed = lambda: None
+        app._reload_state_if_needed = lambda: None
+        app.close = mock.Mock(side_effect=lambda: setattr(app, "_closing", True))
+
+        app._tick()
+
+        app.close.assert_called_once_with()
+        self.assertEqual(app.root.after_calls, [])
+
     def test_tcl_error_does_not_stop_future_state_polling(self):
         app = object.__new__(AvatarApp)
         app.root = FakeRoot()

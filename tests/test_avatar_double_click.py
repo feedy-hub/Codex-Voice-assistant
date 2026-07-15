@@ -62,6 +62,15 @@ class AvatarDoubleClickTests(unittest.TestCase):
 
         self.assertEqual(opened, [True])
 
+    def test_disabled_double_click_does_not_trigger_dictation(self):
+        app = self.make_app(action="disabled")
+
+        with patch.object(avatar_app, "send_hotkey") as send_hotkey:
+            app._handle_double_click(None)
+
+        send_hotkey.assert_not_called()
+        self.assertIsNone(getattr(app, "dictation_overlay", None))
+
     def test_duplicate_double_click_events_are_debounced(self):
         app = self.make_app()
         triggered = []

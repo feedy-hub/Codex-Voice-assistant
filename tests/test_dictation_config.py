@@ -15,10 +15,10 @@ from configure_gui import SettingsApp
 
 
 class DictationConfigTests(unittest.TestCase):
-    def test_default_config_enables_double_click_dictation(self):
+    def test_default_config_disables_double_click_dictation(self):
         config = json.loads((PLUGIN / "config" / "default.json").read_text(encoding="utf-8"))
 
-        self.assertEqual(config["avatar"]["double_click_action"], "codex_dictation")
+        self.assertEqual(config["avatar"]["double_click_action"], "disabled")
         self.assertEqual(config["avatar"]["dictation_hotkey"], "ctrl+alt+f9")
 
     def test_settings_load_and_collect_dictation_fields_in_memory(self):
@@ -35,10 +35,10 @@ class DictationConfigTests(unittest.TestCase):
                 try:
                     self.assertIn("avatar.double_click_action", app.vars)
                     self.assertIn("avatar.dictation_hotkey", app.vars)
-                    app.vars["avatar.double_click_action"].set("打开设置")
+                    app.vars["avatar.double_click_action"].set("无操作")
                     app.vars["avatar.dictation_hotkey"].set("win+shift+d")
                     app._collect()
-                    self.assertEqual(app.config["avatar"]["double_click_action"], "open_settings")
+                    self.assertEqual(app.config["avatar"]["double_click_action"], "disabled")
                     self.assertEqual(app.config["avatar"]["dictation_hotkey"], "win+shift+d")
                     self.assertEqual(config_path.read_bytes(), before)
                 finally:

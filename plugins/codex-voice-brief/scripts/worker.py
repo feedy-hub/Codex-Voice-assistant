@@ -7,7 +7,13 @@ from pathlib import Path
 
 from notifier import notify
 from runtime import load_config, log_error, plugin_root
+from speech_refiner import refine_speech
 from tts import speak
+
+
+def resolve_speech(job: dict, config: dict) -> str:
+    fallback = str(job.get("speech_text", ""))
+    return refine_speech(job, config) or fallback
 
 
 def main() -> int:
@@ -18,9 +24,10 @@ def main() -> int:
         with job_path.open("r", encoding="utf-8") as fh:
             job = json.load(fh)
         config = load_config()
+        if not config.get("enabled", True):
+            return 0
         title = str(job.get("title", "Codex Voice Brief"))
         body = str(job.get("notification_body", "任务已结束。"))
-        speech = str(job.get("speech_text", ""))
         notify_thread = None
         if job.get("notify", True):
             notify_thread = threading.Thread(
@@ -30,6 +37,7 @@ def main() -> int:
             )
             notify_thread.start()
         if job.get("speak", True):
+            speech = resolve_speech(job, config)
             speak(speech, config, plugin_root())
         if notify_thread is not None:
             notify_thread.join(timeout=30)

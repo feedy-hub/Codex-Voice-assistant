@@ -1,4 +1,4 @@
-# Codex Voice Brief Avatar 2.0.0
+# Codex Voice Brief Avatar 2.1.2
 
 A local Codex plugin that turns the final Codex response into a concise Chinese brief, reads it aloud, and shows a lightweight customizable desktop avatar while Codex works.
 
@@ -24,6 +24,8 @@ A local Codex plugin that turns the final Codex response into a concise Chinese 
 4. Open `/hooks` in Codex and trust the hooks from **Codex Voice Brief Avatar**.
 5. Double-click `configure.cmd`.
 6. Run `test-avatar.cmd` and `test-voice.cmd`.
+
+The first option in `configure.cmd` is the assistant master switch. Turning it off stops all Hook side effects, pending speech and notifications, and the standalone avatar process while preserving the individual feature settings.
 
 Requirements:
 
@@ -103,7 +105,7 @@ Run `test-avatar.cmd`. If the console reports that Tkinter is missing, reinstall
 
 ### Voice is silent
 
-Run `test-voice.cmd`, then check Windows sound output and installed speech voices. The default engine is Windows SAPI.
+Run `test-voice.cmd`, then check Windows sound output and Edge network availability. The default engine is Edge Neural TTS, with Windows SAPI as the offline fallback.
 
 ### A previous avatar stays open after upgrade
 
@@ -115,11 +117,26 @@ Run `uninstall.cmd`, then install again. The installer normally stops the previo
 %USERPROFILE%\.codex-voice-brief\logs\errors.log
 ```
 
+## Optional cloud brief refinement
+
+The default brief remains local and rule-based. To enable grounded cloud refinement, open `configure.cmd` → **Brief Refinement**, then configure an OpenAI-compatible Base URL, model, and API-key environment-variable name.
+
+```powershell
+[Environment]::SetEnvironmentVariable(
+  "CODEX_VOICE_BRIEF_API_KEY",
+  "your API key",
+  "User"
+)
+```
+
+Restart Codex and the avatar after changing the user environment. The API key is not stored in `config.json`. Candidate facts are capped at 2,000 characters, the model may return only `speech` and `fact_ids`, and all failures fall back to the local deterministic brief.
+
 ## Privacy
 
 The default configuration is local-only:
 
-- No extra LLM request is made for summarization.
+- No extra LLM request is made unless cloud brief refinement is explicitly enabled.
+- When enabled, only the bounded candidate-fact package is sent to the user-configured endpoint; the API key is sent only as the authorization header.
 - No avatar image is uploaded.
 - The plugin reads the Hook event payload supplied by Codex.
 - The final message is archived only when local archive is enabled.
