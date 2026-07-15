@@ -44,10 +44,8 @@ from avatar_app import AvatarApp
 
 
 class AvatarMenuExitTests(unittest.TestCase):
-    def test_permanent_exit_method_exists(self):
-        self.assertTrue(hasattr(AvatarApp, "disable_and_close"))
-
     def test_permanent_exit_disables_master_switch_and_preserves_children(self):
+        self.assertTrue(hasattr(AvatarApp, "disable_and_close"))
         app = object.__new__(AvatarApp)
         app.close = mock.Mock()
         config = {"enabled": True, "speech": {"enabled": True}, "avatar": {"theme": "orbit"}}
@@ -112,7 +110,7 @@ if __name__ == "__main__":
 Run:
 
 ```powershell
-python -m unittest tests.test_avatar_menu_exit.AvatarMenuExitTests.test_permanent_exit_method_exists -v
+python -m unittest tests.test_avatar_menu_exit.AvatarMenuExitTests.test_permanent_exit_disables_master_switch_and_preserves_children -v
 ```
 
 Expected: FAIL with an assertion that `AvatarApp.disable_and_close` does not exist. This establishes the RED state without failing on test setup.
