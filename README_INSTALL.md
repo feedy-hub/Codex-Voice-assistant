@@ -1,4 +1,4 @@
-# Codex Voice Brief Avatar 2.1.1
+# Codex Voice Brief Avatar 2.1.2
 
 A local Codex plugin that turns the final Codex response into a concise Chinese brief, reads it aloud, and shows a lightweight customizable desktop avatar while Codex works.
 
@@ -24,6 +24,8 @@ A local Codex plugin that turns the final Codex response into a concise Chinese 
 4. Open `/hooks` in Codex and trust the hooks from **Codex Voice Brief Avatar**.
 5. Double-click `configure.cmd`.
 6. Run `test-avatar.cmd` and `test-voice.cmd`.
+
+The first option in `configure.cmd` is the assistant master switch. Turning it off stops all Hook side effects, pending speech and notifications, and the standalone avatar process while preserving the individual feature settings.
 
 Requirements:
 

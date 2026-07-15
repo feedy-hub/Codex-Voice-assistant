@@ -1,4 +1,4 @@
-Codex Voice Brief Avatar 2.1.1
+Codex Voice Brief Avatar 2.1.2
 ================================
 
 Windows quick start:

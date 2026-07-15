@@ -10,7 +10,7 @@ class PackageTests(unittest.TestCase):
     def test_manifest_and_hooks(self):
         manifest = json.loads((PLUGIN / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "codex-voice-brief")
-        self.assertEqual(manifest["version"], "2.1.1")
+        self.assertEqual(manifest["version"], "2.1.2")
         self.assertEqual(manifest["hooks"], "./hooks/hooks.json")
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
         self.assertEqual(set(hooks), {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"})
@@ -60,6 +60,10 @@ class PackageTests(unittest.TestCase):
         self.assertIn('"__exit__"', script)
         self.assertIn("Get-CimInstance Win32_Process", script)
         self.assertIn("avatar_app.py", script)
+
+    def test_readmes_document_master_switch(self):
+        self.assertIn("总开关", (PACKAGE / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("master switch", (PACKAGE / "README_EN.md").read_text(encoding="utf-8").lower())
 
 
 if __name__ == "__main__":

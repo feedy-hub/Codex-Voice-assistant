@@ -2,11 +2,11 @@
   <img src="assets/readme-banner.png" alt="Codex Voice Assistant" width="100%">
 
   <p>
-    <a href="https://github.com/feedy-hub/Codex-Voice-assistant/releases"><img alt="Version" src="https://img.shields.io/badge/version-2.1.1-6757E6"></a>
+    <a href="https://github.com/feedy-hub/Codex-Voice-assistant/releases"><img alt="Version" src="https://img.shields.io/badge/version-2.1.2-6757E6"></a>
     <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4">
     <img alt="Python" src="https://img.shields.io/badge/python-3.9%2B-3776AB">
     <a href="plugins/codex-voice-brief/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-2ea44f"></a>
-    <img alt="Tests" src="https://img.shields.io/badge/tests-61%20passed-22c55e">
+    <img alt="Tests" src="https://img.shields.io/badge/tests-71%20passed-22c55e">
     <img alt="Privacy" src="https://img.shields.io/badge/default-local--first-0ea5e9">
     <img alt="Project type" src="https://img.shields.io/badge/project-community-8B5CF6">
   </p>
@@ -50,6 +50,8 @@ cd Codex-Voice-assistant
 ```
 
 Hook 定义在安装后或定义变化后都需要重新审核和信任；未信任时，助手不会接收 Codex 生命周期事件。
+
+设置页首项是“启用 Codex Voice Brief 助手（总开关）”。关闭后会停止所有 Hook 副作用、待处理的播报与通知以及独立头像进程，同时保留语音、通知、形象等子设置，方便下次恢复。
 
 ## 核心能力
 
@@ -114,6 +116,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData
 | 想做什么 | 操作方式 |
 | --- | --- |
 | 调整位置、缩放、透明度或语音 | 运行 `configure.cmd`。 |
+| 完全关闭助手功能 | 在设置页关闭“启用 Codex Voice Brief 助手（总开关）”并保存。 |
 | 查看设置与简报目录 | 在设置窗口中选择“打开数据目录”。 |
 | 查看最近一次错误 | 打开 `%USERPROFILE%\.codex-voice-brief\logs\errors.log`。 |
 | 暂时停止播报 | 在设置窗口关闭语音，或选择“禁用”引擎。 |

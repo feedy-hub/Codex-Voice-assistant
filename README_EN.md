@@ -2,11 +2,11 @@
   <img src="assets/readme-banner.png" alt="Codex Voice Assistant" width="100%">
 
   <p>
-    <a href="https://github.com/feedy-hub/Codex-Voice-assistant/releases"><img alt="Version" src="https://img.shields.io/badge/version-2.1.1-6757E6"></a>
+    <a href="https://github.com/feedy-hub/Codex-Voice-assistant/releases"><img alt="Version" src="https://img.shields.io/badge/version-2.1.2-6757E6"></a>
     <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4">
     <img alt="Python" src="https://img.shields.io/badge/python-3.9%2B-3776AB">
     <a href="plugins/codex-voice-brief/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-2ea44f"></a>
-    <img alt="Tests" src="https://img.shields.io/badge/tests-61%20passed-22c55e">
+    <img alt="Tests" src="https://img.shields.io/badge/tests-71%20passed-22c55e">
     <img alt="Privacy" src="https://img.shields.io/badge/default-local--first-0ea5e9">
     <img alt="Project type" src="https://img.shields.io/badge/project-community-8B5CF6">
   </p>
@@ -50,6 +50,8 @@ cd Codex-Voice-assistant
 ```
 
 Hook definitions must be reviewed and trusted after installation or any Hook-definition change. Until they are trusted, the assistant cannot receive Codex lifecycle events.
+
+The first setting is the assistant master switch. Turning it off stops all Hook side effects, pending speech and notifications, and the standalone avatar process while preserving the individual voice, notification, and avatar settings for later use.
 
 ## Core Capabilities
 
@@ -114,6 +116,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData
 | What you want to do | How |
 | --- | --- |
 | Change position, scale, opacity, or voice | Run `configure.cmd`. |
+| Disable the assistant completely | Turn off the assistant master switch in settings and save. |
 | Open settings and brief storage | Select “Open data directory” in the settings window. |
 | Inspect the latest error | Open `%USERPROFILE%\.codex-voice-brief\logs\errors.log`. |
 | Pause spoken output | Disable speech or choose the disabled engine in settings. |
