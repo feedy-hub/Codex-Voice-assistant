@@ -171,6 +171,7 @@ class AvatarApp:
         self.hidden_by_user = False
         self.dictation_overlay: Optional[Dict[str, Any]] = None
         self.last_double_click_at: Optional[float] = None
+        self._closing = False
         self._install_window_behavior()
         self._enable_click_without_focus()
         self._install_bindings()
@@ -408,8 +409,7 @@ class AvatarApp:
             self._reload_config_if_needed()
             self._reload_state_if_needed()
             if not self.config.get("enabled", True) or not self.avatar_config.get("enabled", True):
-                self.root.withdraw()
-                next_delay = 300
+                self.close()
                 return
             state = self._effective_state()
             status = str(state.get("status") or "idle")
@@ -430,10 +430,11 @@ class AvatarApp:
         except Exception as exc:
             log_error("avatar-tick", exc)
         finally:
-            try:
-                self.root.after(next_delay, self._tick)
-            except tk.TclError:
-                pass
+            if not getattr(self, "_closing", False):
+                try:
+                    self.root.after(next_delay, self._tick)
+                except tk.TclError:
+                    pass
 
     def _draw(self, state: Dict[str, Any]) -> None:
         self.canvas.delete("all")
@@ -632,6 +633,9 @@ class AvatarApp:
             self.canvas.create_text(x, y + 12 * self.scale, text="?", fill=theme["accent2"], font=("Segoe UI", max(15, int(25 * self.scale)), "bold"))
 
     def close(self) -> None:
+        if getattr(self, "_closing", False):
+            return
+        self._closing = True
         try:
             if avatar_pid_path().exists() and avatar_pid_path().read_text(encoding="utf-8").strip() == str(os.getpid()):
                 avatar_pid_path().unlink(missing_ok=True)
