@@ -55,6 +55,12 @@ class PackageTests(unittest.TestCase):
         self.assertIn("OpenAI\\Codex\\bin", installer)
         self.assertIn("plugin list --json", installer)
 
+    def test_uninstaller_only_force_stops_verified_avatar_process(self):
+        script = (PACKAGE / "uninstall.ps1").read_text(encoding="utf-8")
+        self.assertIn('"__exit__"', script)
+        self.assertIn("Get-CimInstance Win32_Process", script)
+        self.assertIn("avatar_app.py", script)
+
 
 if __name__ == "__main__":
     unittest.main()

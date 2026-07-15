@@ -24,6 +24,8 @@ def main() -> int:
         with job_path.open("r", encoding="utf-8") as fh:
             job = json.load(fh)
         config = load_config()
+        if not config.get("enabled", True):
+            return 0
         title = str(job.get("title", "Codex Voice Brief"))
         body = str(job.get("notification_body", "任务已结束。"))
         notify_thread = None

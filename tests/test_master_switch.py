@@ -100,6 +100,20 @@ class MasterSwitchTests(unittest.TestCase):
                 else:
                     os.environ["CODEX_VOICE_BRIEF_HOME"] = old_home
 
+    def test_worker_drops_job_when_master_switch_is_disabled(self):
+        import worker
+
+        with tempfile.TemporaryDirectory() as temp:
+            job_path = Path(temp) / "job.json"
+            job_path.write_text(json.dumps({"notify": True, "speak": True}), encoding="utf-8")
+            with mock.patch.object(sys, "argv", ["worker.py", str(job_path)]), mock.patch.object(
+                worker, "load_config", return_value={"enabled": False}
+            ), mock.patch.object(worker, "notify") as notify, mock.patch.object(worker, "speak") as speak:
+                self.assertEqual(worker.main(), 0)
+            notify.assert_not_called()
+            speak.assert_not_called()
+            self.assertFalse(job_path.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
