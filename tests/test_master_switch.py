@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import tempfile
@@ -44,6 +45,60 @@ class MasterSwitchTests(unittest.TestCase):
             self.assertTrue(avatar_state.stop_avatar())
         request_exit.assert_not_called()
         clear_files.assert_called_once_with()
+
+    def test_settings_save_disabled_stops_without_restarting_avatar(self):
+        import configure_gui
+
+        with tempfile.TemporaryDirectory() as temp:
+            old_home = os.environ.get("CODEX_VOICE_BRIEF_HOME")
+            os.environ["CODEX_VOICE_BRIEF_HOME"] = temp
+            app = None
+            try:
+                app = configure_gui.SettingsApp()
+                app.root.withdraw()
+                app.vars["enabled"].set(False)
+                with mock.patch.object(configure_gui, "stop_avatar") as stop, mock.patch.object(
+                    configure_gui, "ensure_avatar_running"
+                ) as start, mock.patch.object(configure_gui.messagebox, "showinfo"):
+                    app.save()
+                stop.assert_called_once_with()
+                start.assert_not_called()
+                saved = json.loads((Path(temp) / "config.json").read_text(encoding="utf-8"))
+                self.assertFalse(saved["enabled"])
+            finally:
+                if app is not None:
+                    app.root.destroy()
+                if old_home is None:
+                    os.environ.pop("CODEX_VOICE_BRIEF_HOME", None)
+                else:
+                    os.environ["CODEX_VOICE_BRIEF_HOME"] = old_home
+
+    def test_settings_save_enabled_starts_avatar(self):
+        import configure_gui
+
+        with tempfile.TemporaryDirectory() as temp:
+            old_home = os.environ.get("CODEX_VOICE_BRIEF_HOME")
+            os.environ["CODEX_VOICE_BRIEF_HOME"] = temp
+            app = None
+            try:
+                app = configure_gui.SettingsApp()
+                app.root.withdraw()
+                app.vars["enabled"].set(True)
+                with mock.patch.object(configure_gui, "stop_avatar") as stop, mock.patch.object(
+                    configure_gui, "ensure_avatar_running"
+                ) as start, mock.patch.object(configure_gui, "write_avatar_state"), mock.patch.object(
+                    configure_gui.messagebox, "showinfo"
+                ):
+                    app.save()
+                start.assert_called_once_with(app.config)
+                stop.assert_not_called()
+            finally:
+                if app is not None:
+                    app.root.destroy()
+                if old_home is None:
+                    os.environ.pop("CODEX_VOICE_BRIEF_HOME", None)
+                else:
+                    os.environ["CODEX_VOICE_BRIEF_HOME"] = old_home
 
 
 if __name__ == "__main__":

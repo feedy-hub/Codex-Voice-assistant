@@ -12,7 +12,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from avatar_pack import import_avatar_zip, list_avatar_packs
-from avatar_state import ensure_avatar_running, write_avatar_state
+from avatar_state import ensure_avatar_running, stop_avatar, write_avatar_state
 from runtime import atomic_write_json, config_path, load_config, plugin_root, user_home
 from tts import speak
 
@@ -230,7 +230,11 @@ class SettingsApp:
     def _build_behavior_tab(self, frame: ttk.Frame) -> None:
         box = ttk.LabelFrame(frame, text="任务触发", padding=16)
         box.pack(fill="x", pady=(0, 12))
-        ttk.Checkbutton(box, text="启用插件", variable=self._var("enabled", "bool")).grid(row=0, column=0, columnspan=2, sticky="w", pady=5)
+        ttk.Checkbutton(
+            box,
+            text="启用 Codex Voice Brief 助手（总开关）",
+            variable=self._var("enabled", "bool"),
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=5)
         ttk.Label(box, text="最短任务时长（秒）").grid(row=1, column=0, sticky="w", pady=7)
         ttk.Spinbox(box, from_=0, to=3600, textvariable=self._var("minimum_task_seconds", "int"), width=10).grid(row=1, column=1, sticky="w", pady=7)
         ttk.Label(box, text="语音最大字符数").grid(row=2, column=0, sticky="w", pady=7)
@@ -396,8 +400,11 @@ class SettingsApp:
         try:
             self._collect()
             atomic_write_json(config_path(), self.config)
-            ensure_avatar_running(self.config)
-            write_avatar_state("idle", title="设置已应用", text="新的形象和语音设置已经生效。", duration_seconds=8)
+            if self.config.get("enabled", True):
+                ensure_avatar_running(self.config)
+                write_avatar_state("idle", title="设置已应用", text="新的助手设置已经生效。", duration_seconds=8)
+            else:
+                stop_avatar()
             messagebox.showinfo("Codex Voice Brief Avatar", "设置已保存并应用。")
         except Exception as exc:
             messagebox.showerror("保存失败", str(exc))
