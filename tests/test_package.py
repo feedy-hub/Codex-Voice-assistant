@@ -64,6 +64,8 @@ class PackageTests(unittest.TestCase):
     def test_readmes_document_master_switch(self):
         self.assertIn("总开关", (PACKAGE / "README.md").read_text(encoding="utf-8"))
         self.assertIn("master switch", (PACKAGE / "README_EN.md").read_text(encoding="utf-8").lower())
+        self.assertIn("关闭助手并退出", (PACKAGE / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("disable the assistant and exit", (PACKAGE / "README_EN.md").read_text(encoding="utf-8").lower())
 
 
 if __name__ == "__main__":

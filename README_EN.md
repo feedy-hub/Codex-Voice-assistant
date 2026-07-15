@@ -6,7 +6,7 @@
     <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4">
     <img alt="Python" src="https://img.shields.io/badge/python-3.9%2B-3776AB">
     <a href="plugins/codex-voice-brief/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-2ea44f"></a>
-    <img alt="Tests" src="https://img.shields.io/badge/tests-71%20passed-22c55e">
+    <img alt="Tests" src="https://img.shields.io/badge/tests-75%20passed-22c55e">
     <img alt="Privacy" src="https://img.shields.io/badge/default-local--first-0ea5e9">
     <img alt="Project type" src="https://img.shields.io/badge/project-community-8B5CF6">
   </p>
@@ -117,6 +117,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData
 | --- | --- |
 | Change position, scale, opacity, or voice | Run `configure.cmd`. |
 | Disable the assistant completely | Turn off the assistant master switch in settings and save. |
+| Disable the assistant and exit | Right-click the avatar and select “Disable the assistant and exit”; re-enable it from `configure.cmd`. |
 | Open settings and brief storage | Select “Open data directory” in the settings window. |
 | Inspect the latest error | Open `%USERPROFILE%\.codex-voice-brief\logs\errors.log`. |
 | Pause spoken output | Disable speech or choose the disabled engine in settings. |
@@ -214,7 +215,7 @@ Run `uninstall.cmd`, then install again. The installer normally stops the old pr
 .
 ├── plugins/codex-voice-brief/  # manifest, Hooks, scripts, and defaults
 ├── examples/                   # avatar-package template and sample ZIP
-├── tests/                      # 61 automated tests
+├── tests/                      # 75 automated tests
 ├── assets/                     # public assets such as the README banner
 ├── install.ps1                 # installation logic
 └── configure.ps1               # settings entry point
@@ -226,7 +227,7 @@ Run the tests:
 python -m unittest discover -s tests -q
 ```
 
-The current 61 automated tests cover brief extraction, fact-package limits, cloud-response validation, caching and fallback, Hook lifecycle behavior, avatar states, custom avatar packs, TTS fallback, Windows hotkeys, and package integrity.
+The current 75 automated tests cover brief extraction, fact-package limits, cloud-response validation, caching and fallback, Hook lifecycle behavior, avatar states, custom avatar packs, TTS fallback, Windows hotkeys, and package integrity.
 
 ## Contributing and License
 

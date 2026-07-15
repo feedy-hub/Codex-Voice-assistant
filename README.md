@@ -6,7 +6,7 @@
     <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4">
     <img alt="Python" src="https://img.shields.io/badge/python-3.9%2B-3776AB">
     <a href="plugins/codex-voice-brief/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-2ea44f"></a>
-    <img alt="Tests" src="https://img.shields.io/badge/tests-71%20passed-22c55e">
+    <img alt="Tests" src="https://img.shields.io/badge/tests-75%20passed-22c55e">
     <img alt="Privacy" src="https://img.shields.io/badge/default-local--first-0ea5e9">
     <img alt="Project type" src="https://img.shields.io/badge/project-community-8B5CF6">
   </p>
@@ -117,6 +117,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData
 | --- | --- |
 | 调整位置、缩放、透明度或语音 | 运行 `configure.cmd`。 |
 | 完全关闭助手功能 | 在设置页关闭“启用 Codex Voice Brief 助手（总开关）”并保存。 |
+| 永久关闭助手 | 右键桌面角色并选择“关闭助手并退出”；重新启用时运行 `configure.cmd`，打开总开关并保存。 |
 | 查看设置与简报目录 | 在设置窗口中选择“打开数据目录”。 |
 | 查看最近一次错误 | 打开 `%USERPROFILE%\.codex-voice-brief\logs\errors.log`。 |
 | 暂时停止播报 | 在设置窗口关闭语音，或选择“禁用”引擎。 |
@@ -214,7 +215,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData
 .
 ├── plugins/codex-voice-brief/  # 插件清单、Hook、脚本和默认配置
 ├── examples/                   # 角色包模板与示例 ZIP
-├── tests/                      # 61 项自动化测试
+├── tests/                      # 75 项自动化测试
 ├── assets/                     # README 横幅等公开资产
 ├── install.ps1                 # 安装逻辑
 └── configure.ps1               # 设置入口
@@ -226,7 +227,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData
 python -m unittest discover -s tests -q
 ```
 
-当前版本的 61 项自动化测试覆盖简报提取、事实包约束、云端响应校验、缓存与降级、Hook 生命周期、形象状态、自定义角色包、TTS 降级、Windows 快捷键和安装包完整性。
+当前版本的 75 项自动化测试覆盖简报提取、事实包约束、云端响应校验、缓存与降级、Hook 生命周期、形象状态、自定义角色包、TTS 降级、Windows 快捷键和安装包完整性。
 
 ## 贡献与许可
 
